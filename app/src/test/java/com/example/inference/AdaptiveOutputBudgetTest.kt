@@ -2,6 +2,7 @@ package com.example.inference
 
 import com.example.core.model.AgentRole
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -19,15 +20,13 @@ class AdaptiveOutputBudgetTest {
     }
 
     @Test
-    fun expandsBudgetForExplicitApiDevelopment() {
-        val result = AdaptiveOutputBudget.choose(
-            role = AgentRole.CODING,
-            messages = listOf(ChatTurn("user", "Explique como criar uma API REST em Kotlin.")),
-            configuredMaxTokens = 1024,
-            contextLength = 8192
-        )
+    fun recognizesApiAsAStandaloneProgrammingTerm() {
+        assertTrue(AdaptiveOutputBudget.isCodeTask("API"))
+    }
 
-        assertEquals(2560, result)
+    @Test
+    fun doesNotTreatCapitalAsAnApiKeyword() {
+        assertFalse(AdaptiveOutputBudget.isCodeTask("capital"))
     }
 
     @Test

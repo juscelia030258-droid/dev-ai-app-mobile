@@ -23,11 +23,7 @@ object AdaptiveOutputBudget {
 
         val request = messages.lastOrNull { it.role.equals("user", ignoreCase = true) }
             ?.text.orEmpty().lowercase()
-        val codeTask = listOf(
-            "código", "codigo", "implemente", "implementar", "program", "debug", "depurar",
-            "corrija", "corrigir", "conserte", "arrume", "crie", "desenvolva", "construir", "refator", "classe", "função", "funcao", "script",
-            "arquivo completo", "projeto", "kotlin", "python", "c++", "html", "sql"
-        ).any(request::contains) || apiWord.containsMatchIn(request) || request.contains("```")
+        val codeTask = isCodeTask(request)
 
         val detailedTask = codeTask || listOf(
             "explique detalhadamente", "explicação completa", "explicacao completa",
@@ -44,5 +40,14 @@ object AdaptiveOutputBudget {
             estimatedInputTokens - CONTEXT_SAFETY_RESERVE).coerceAtLeast(base)
 
         return maxOf(base, minOf(desired, available, HARD_RUNTIME_LIMIT))
+    }
+
+    internal fun isCodeTask(request: String): Boolean {
+        val normalized = request.lowercase()
+        return listOf(
+            "código", "codigo", "implemente", "implementar", "program", "debug", "depurar",
+            "corrija", "corrigir", "conserte", "arrume", "crie", "desenvolva", "construir", "refator", "classe", "função", "funcao", "script",
+            "arquivo completo", "projeto", "kotlin", "python", "c++", "html", "sql"
+        ).any(normalized::contains) || apiWord.containsMatchIn(normalized) || normalized.contains("```")
     }
 }
