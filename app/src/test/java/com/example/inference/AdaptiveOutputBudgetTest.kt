@@ -19,6 +19,18 @@ class AdaptiveOutputBudgetTest {
     }
 
     @Test
+    fun expandsBudgetForExplicitApiDevelopment() {
+        val result = AdaptiveOutputBudget.choose(
+            role = AgentRole.CODING,
+            messages = listOf(ChatTurn("user", "Explique como criar uma API REST em Kotlin.")),
+            configuredMaxTokens = 1024,
+            contextLength = 8192
+        )
+
+        assertEquals(2560, result)
+    }
+
+    @Test
     fun expandsBudgetForCompleteCodeTasks() {
         val result = AdaptiveOutputBudget.choose(
             role = AgentRole.CODING,

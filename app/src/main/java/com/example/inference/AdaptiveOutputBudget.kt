@@ -10,6 +10,7 @@ import com.example.core.model.AgentRole
 object AdaptiveOutputBudget {
     private const val HARD_RUNTIME_LIMIT = 4096
     private const val CONTEXT_SAFETY_RESERVE = 1024
+    private val apiWord = Regex("""(?<![a-z0-9])api(?![a-z0-9])""")
 
     fun choose(
         role: AgentRole,
@@ -25,8 +26,8 @@ object AdaptiveOutputBudget {
         val codeTask = listOf(
             "código", "codigo", "implemente", "implementar", "program", "debug", "depurar",
             "corrija", "corrigir", "conserte", "arrume", "crie", "desenvolva", "construir", "refator", "classe", "função", "funcao", "script",
-            "arquivo completo", "projeto", "api", "kotlin", "python", "c++", "html", "sql"
-        ).any(request::contains) || request.contains("```")
+            "arquivo completo", "projeto", "kotlin", "python", "c++", "html", "sql"
+        ).any(request::contains) || apiWord.containsMatchIn(request) || request.contains("```")
 
         val detailedTask = codeTask || listOf(
             "explique detalhadamente", "explicação completa", "explicacao completa",
